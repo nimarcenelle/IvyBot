@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IvyLab - Expert College Essay Feedback</title>
+  <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Inter:wght@400;500;600;700&display=swap');
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #f8f6f0 0%, #f0ede4 100%), 
+                  url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="parchment" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="%23f8f6f0"/><circle cx="20" cy="20" r="1" fill="%23e8e4d8" opacity="0.3"/><circle cx="80" cy="30" r="0.5" fill="%23e8e4d8" opacity="0.2"/><circle cx="40" cy="70" r="0.8" fill="%23e8e4d8" opacity="0.25"/></pattern></defs><rect width="100" height="100" fill="url(%23parchment)"/></svg>');
+      color: #1a1a1a;
+      line-height: 1.6;
+      font-size: 16px;
+      font-weight: 400;
+      height: 100vh;
+      overflow: hidden;
+    }
+    
+    .header-section {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 20px 40px;
+    }
+    
+    .logo {
+      font-family: 'Merriweather', serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #1a365d;
+      margin-bottom: 4px;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 4px rgba(26, 54, 93, 0.1);
+    }
+    
+    .tagline {
+      font-size: 1rem;
+      color: #4a5568;
+      font-weight: 400;
+      margin-bottom: 8px;
+    }
+    
+    .trust-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, rgba(26, 54, 93, 0.1) 0%, rgba(26, 54, 93, 0.05) 100%);
+      color: #1a365d;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .trust-badge::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.1), transparent);
+      transition: left 0.6s ease;
+    }
+    
+    .trust-badge:hover::before {
+      left: 100%;
+    }
+    
+    .app-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 40px 60px 40px;
+      display: grid;
+      grid-template-columns: 1fr 32px 1fr;
+      gap: 0;
+      align-items: stretch;
+      height: calc(100vh - 160px);
+    }
+    
+    .left-panel {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(26, 54, 93, 0.12), 0 2px 8px rgba(26, 54, 93, 0.08);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #1a365d 0%, #d4af37 50%, #1a365d 100%);
+      border-radius: 16px 16px 0 0;
+    }
+    
+    .right-panel {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(26, 54, 93, 0.12), 0 2px 8px rgba(26, 54, 93, 0.08);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .right-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #d4af37 0%, #1a365d 50%, #d4af37 100%);
+      border-radius: 16px 16px 0 0;
+    }
+    
+    .panel-header {
+      padding: 20px 20px 16px 20px;
+      border-bottom: 1px solid #e2e8f0;
+      background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+      flex-shrink: 0;
+    }
+    
+    .panel-title {
+      font-family: 'Merriweather', serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a365d;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .panel-subtitle {
+      color: #4a5568;
+      font-size: 13px;
+      font-weight: 400;
+    }
+    
+    .panel-content {
+      padding: 24px 24px 40px 24px;
+      flex: 1;
+      overflow-y: auto;
+      max-height: calc(100vh - 220px);
+    }
+    
+    .input-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 100%;
+      min-height: 0;
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    
+    .form-label {
+      font-weight: 500;
+      color: #374151;
+      font-size: 14px;
+    }
+    
+    .form-control {
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: none;
+      flex: 1;
+      transition: all 0.3s ease;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(26, 54, 93, 0.05);
+      min-height: 200px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    
+    .form-control:focus {
+      outline: none;
+      border-color: #d4af37;
+      box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1), 0 4px 16px rgba(26, 54, 93, 0.1);
+      transform: translateY(-1px);
+    }
+    
+    .form-control.analyzing {
+      height: 200px !important;
+      min-height: 200px !important;
+      max-height: 200px !important;
+    }
+    
+    .form-control::placeholder {
+      color: #8b9dc3;
+      font-style: italic;
+    }
+    
+    .input-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 14px;
+      color: #6b7280;
+    }
+    
+    .word-counter {
+      font-weight: 500;
+      color: #4a5568;
+    }
+    
+    .input-tips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #8b9dc3;
+    }
+    
+    .analyze-btn {
+      background: #1a365d;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 16px 24px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      box-shadow: 0 6px 20px rgba(26, 54, 93, 0.4), 0 2px 8px rgba(26, 54, 93, 0.2);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .analyze-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.6s;
+    }
+    
+    .analyze-btn:hover:not(:disabled) {
+      background: #2d5a87;
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 32px rgba(26, 54, 93, 0.6), 0 4px 16px rgba(26, 54, 93, 0.4);
+    }
+    
+    .analyze-btn:active:not(:disabled) {
+      transform: translateY(-1px) scale(0.98);
+      box-shadow: 0 4px 16px rgba(26, 54, 93, 0.4);
+    }
+    
+    .analyze-btn:hover:not(:disabled)::before {
+      left: 100%;
+    }
+    
+    .analyze-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    
+    .analyze-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .supportive-text {
+      background: rgba(26, 54, 93, 0.05);
+      border: 1px solid rgba(26, 54, 93, 0.1);
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #4a5568;
+      line-height: 1.4;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .tooltip-trigger {
+      cursor: help;
+      color: #6b7280;
+      transition: color 0.2s ease;
+    }
+    
+    .tooltip-trigger:hover {
+      color: #1a365d;
+    }
+    
+    
+    .results-section {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    
+    .results-container {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      max-height: calc(100vh - 220px);
+      overflow-y: auto;
+    }
+    
+    .results-container.show {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+      max-height: calc(100vh - 220px);
+      overflow-y: auto;
+    }
+    
+    .results-content {
+      color: #374151;
+      line-height: 1.6;
+      padding: 0 0 20px 0;
+    }
+    
+    .category-card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+    
+    .category-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .ivy-readiness-card {
+      animation: slideInUp 0.6s ease-out;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+    
+    @keyframes slideInUp {
+      from {
+        transform: translateY(30px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    
+    .category-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    
+    .category-title {
+      font-weight: 600;
+      color: #1f2937;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .category-title::before {
+      content: '📝';
+      font-size: 14px;
+      opacity: 0.7;
+    }
+    
+    .score-badge {
+      background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 14px;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .score-badge.high {
+      background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
+    }
+    
+    .score-badge.medium {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+    }
+    
+    .score-badge.low {
+      background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: #e5e7eb;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: #3b82f6;
+      transition: width 0.3s ease;
+    }
+    
+    .progress-fill.high {
+      background: #10b981;
+    }
+    
+    .progress-fill.medium {
+      background: #f59e0b;
+    }
+    
+    .progress-fill.low {
+      background: #ef4444;
+    }
+    
+    .feedback-text {
+      color: #6b7280;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #6b7280;
+      padding: 32px 24px;
+      border: 2px dashed #d4af37;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f8f6f0 0%, #f0ede4 100%);
+      position: relative;
+      overflow: hidden;
+      height: 100%;
+    }
+    
+    .skeleton-loader {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      padding: 24px;
+    }
+    
+    .skeleton-card {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: skeleton-loading 1.5s infinite;
+      border-radius: 8px;
+      height: 60px;
+    }
+    
+    @keyframes skeleton-loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    
+    .empty-state::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.05) 0%, transparent 70%);
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      color: #d4af37;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .empty-state-text {
+      font-family: 'Merriweather', serif;
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #1a365d;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .empty-state-subtext {
+      font-size: 13px;
+      color: #4a5568;
+      max-width: 280px;
+      line-height: 1.5;
+      position: relative;
+      z-index: 1;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(1deg); }
+    }
+    
+    .loading-state {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      color: #6b7280;
+      height: 100%;
+    }
+    
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #e5e7eb;
+      border-top: 2px solid #3b82f6;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 12px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .notification {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: 500;
+      z-index: 1000;
+      animation: slideIn 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .notification.success {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    
+    .notification.error {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+    
+    .notification.warning {
+      background: #fefce8;
+      color: #ca8a04;
+      border: 1px solid #fde68a;
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      body {
+        height: auto;
+        overflow: auto;
+      }
+      
+      .header-section {
+        padding: 20px;
+      }
+      
+      .app-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 20px 20px 40px 20px;
+        height: auto;
+      }
+      
+      .left-panel, .right-panel {
+        height: auto;
+        min-height: 400px;
+        border-radius: 12px;
+      }
+      
+      .left-panel::before, .right-panel::before {
+        border-radius: 12px 12px 0 0;
+      }
+      
+      .panel-header {
+        padding: 16px 16px 12px 16px;
+      }
+      
+      .panel-content {
+        padding: 16px;
+        max-height: none;
+      }
+      
+      .results-container {
+        max-height: none;
+      }
+      
+      .results-container.show {
+        max-height: none;
+      }
+      
+      .form-control {
+        min-height: 200px;
+      }
+      
+      .analyze-btn {
+        position: sticky;
+        bottom: 0;
+        margin-top: 12px;
+        border-radius: 0 0 12px 12px;
+        font-size: 14px;
+        padding: 14px 20px;
+      }
+      
+      .trust-badge {
+        font-size: 0.8rem;
+        padding: 6px 12px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .app-container {
+        padding: 16px 16px 32px 16px;
+      }
+      
+      .panel-header {
+        padding: 16px 16px 8px 16px;
+      }
+      
+      .panel-content {
+        padding: 16px;
+      }
+      
+      .panel-title {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header Section -->
+  <div class="header-section">
+    <div class="logo">IvyLab</div>
+    <div class="tagline">Expert college essay feedback in seconds</div>
+    <div class="trust-badge">
+      <i class="fas fa-shield-alt"></i>
+      Trusted 800+ admitted Ivy students
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Left Panel - Input -->
+    <div class="left-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <i class="fas fa-feather-alt"></i>
+          Essay Input
+        </div>
+        <div class="panel-subtitle">Sharpen your essay for top universities</div>
+      </div>
+      <div class="panel-content">
+        <div class="input-section">
+          <div class="form-group">
+            <label for="essayText" class="form-label">Your Essay</label>
+            <textarea 
+              id="essayText" 
+              class="form-control" 
+              placeholder="Paste your essay for instant feedback..."
+            ></textarea>
+            <div class="input-info">
+              <div class="word-counter">
+                <span id="wordCount">0</span> words
+              </div>
+              <div class="input-tips">
+                <i class="fas fa-info-circle"></i>
+                Max 650 words for Common App
+              </div>
+            </div>
+          </div>
+          <button type="button" id="analyzeBtn" class="analyze-btn" onclick="analyzeEssay()">
+            <i class="fas fa-graduation-cap"></i> Analyze My Essay
+          </button>
+            <div class="supportive-text">
+              <strong>Trained on thousands of successful Ivy essays</strong> 
+              <span class="tooltip-trigger" title="Our AI is trained on thousands of successful essays from students admitted to Harvard, Yale, Princeton, and other top universities. Get feedback tailored to your specific goals and admissions standards.">
+                <i class="fas fa-info-circle"></i>
+              </span>
+            </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spacer -->
+    <div></div>
+
+    <!-- Right Panel - Results -->
+    <div class="right-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <i class="fas fa-mortar-board"></i>
+          Analysis Results
+        </div>
+        <div class="panel-subtitle">Admissions insights and actionable feedback</div>
+      </div>
+      <div class="panel-content">
+        <div class="results-section">
+          <div id="emptyState" class="empty-state">
+            <div class="empty-state-icon">
+              <i class="fas fa-university"></i>
+            </div>
+            <div class="empty-state-text">Get tailored feedback on structure, voice, and admissions potential</div>
+            <div class="empty-state-subtext">Your detailed analysis will appear here with actionable insights</div>
+          </div>
+          
+          <div id="skeletonLoader" class="skeleton-loader">
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+          </div>
+          
+          <div id="loadingState" class="loading-state" style="display: none;">
+            <div class="spinner"></div>
+            <span>Analyzing your essay...</span>
+          </div>
+          
+          <div id="analysisResults" class="results-container">
+            <div class="results-content" id="analysisContent"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script defer src="https://cdn.jsdelivr.net/npm/markdown-it/dist/markdown-it.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // Simple app initialization
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('IvyLab loaded successfully');
+      initializeWordCounter();
+    });
+
+    function initializeWordCounter() {
+      const textarea = document.getElementById('essayText');
+      const wordCount = document.getElementById('wordCount');
+      
+      if (textarea && wordCount) {
+        textarea.addEventListener('input', function() {
+          const text = this.value.trim();
+          const words = text ? text.split(/\s+/).length : 0;
+          wordCount.textContent = words;
+          
+          // Add visual feedback for word count
+          if (words > 650) {
+            wordCount.style.color = '#ef4444';
+            wordCount.parentElement.style.color = '#ef4444';
+          } else if (words > 500) {
+            wordCount.style.color = '#f59e0b';
+            wordCount.parentElement.style.color = '#f59e0b';
+          } else {
+            wordCount.style.color = '#4a5568';
+            wordCount.parentElement.style.color = '#6b7280';
+          }
+        });
+      }
+    }
+
+    // Essay analysis functionality
+    let isAnalyzing = false;
+    let isGenerating = false;
+
+    async function analyzeEssay() {
+      if (isAnalyzing) return;
+      
+      const essayText = document.getElementById('essayText').value.trim();
+      if (!essayText) {
+        showNotification('Please enter an essay to analyze.', 'warning');
+        return;
+      }
+
+      isAnalyzing = true;
+      setButtonLoading(true);
+      showLoadingState();
+
+      try {
+        const response = await fetch('/analyze', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: `essay=${encodeURIComponent(essayText)}`
+        });
+
+        if (!response.ok) {
+          throw new Error('Analysis failed');
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let analysisText = '';
+
+        // Show results container and hide loading
+        hideLoadingState();
+        showResultsContainer();
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          
+          const text = decoder.decode(value);
+          analysisText += text;
+            displayStreamingAnalysis(analysisText);
+          }
+
+          // Show final analysis with Ivy readiness card
+          displayFinalAnalysis(analysisText);
+          showNotification('Analysis complete!', 'success');
+      } catch (error) {
+        console.error('Analysis error:', error);
+        showNotification('Analysis failed. Please try again.', 'error');
+        hideLoadingState();
+        showEmptyState();
+      } finally {
+        isAnalyzing = false;
+        setButtonLoading(false);
+      }
+    }
+
+
+        function displayStreamingAnalysis(text) {
+          const resultsDiv = document.getElementById('analysisContent');
+          if (resultsDiv) {
+            // Parse the markdown and format it with professional cards (without Ivy card)
+            const formattedHTML = formatAnalysisResults(text, false);
+            resultsDiv.innerHTML = formattedHTML;
+            resultsDiv.scrollTop = resultsDiv.scrollHeight;
+          }
+        }
+
+        function displayFinalAnalysis(text) {
+          const resultsDiv = document.getElementById('analysisContent');
+          if (resultsDiv) {
+            // Parse the markdown and format it with professional cards (including Ivy card)
+            const formattedHTML = formatAnalysisResults(text, true);
+            resultsDiv.innerHTML = formattedHTML;
+            resultsDiv.scrollTop = resultsDiv.scrollHeight;
+          }
+        }
+
+        function formatAnalysisResults(text, showIvyCard = true) {
+          // Split the text into sections
+          const lines = text.split('\n');
+          let formattedHTML = '';
+          let currentCategory = '';
+          let currentScore = '';
+          let currentFeedback = '';
+          let overallScore = null;
+
+          for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
+
+            // Check if this is a category header (contains ":" and score)
+            if (line.includes(':') && (line.includes('/100') || line.includes('Score'))) {
+              // Finish previous category if exists
+              if (currentCategory) {
+                formattedHTML += createCategoryCard(currentCategory, currentScore, currentFeedback);
+              }
+
+              // Start new category - clean up markdown symbols
+              const parts = line.split(':');
+              currentCategory = parts[0].replace(/^\*\*|\*\*$/g, '').replace(/[\*#]/g, '').trim();
+              currentScore = parts[1] ? parts[1].replace(/[\*#]/g, '').trim() : '';
+              currentFeedback = '';
+            } else if (line && !line.startsWith('#') && !line.startsWith('**Overall')) {
+              // This is feedback text - clean up markdown symbols
+              if (currentFeedback) currentFeedback += ' ';
+              currentFeedback += line.replace(/[\*#]/g, '').trim();
+            }
+          }
+
+          // Add the last category
+          if (currentCategory) {
+            formattedHTML += createCategoryCard(currentCategory, currentScore, currentFeedback);
+          }
+
+          // Find and store the overall score once
+          const overallMatch = text.match(/\*\*Overall Score[:\s]*(\d+)\/100\*\*/i);
+          if (overallMatch) {
+            overallScore = parseInt(overallMatch[1]);
+            formattedHTML = createOverallScoreCard(overallScore) + formattedHTML;
+          }
+
+          // Add Ivy readiness assessment only if requested and analysis is complete
+          if (showIvyCard) {
+            if (overallScore !== null) {
+              // Use the same overall score that was found above
+              formattedHTML += createIvyReadinessCard(overallScore);
+            } else {
+              // Fallback: calculate average from main category scores only
+              const categoryScores = text.match(/(\d+)\/100/g);
+              if (categoryScores && categoryScores.length > 0) {
+                const scores = categoryScores.map(s => parseInt(s.split('/')[0]));
+                const filteredScores = scores.filter(score => score > 0 && score <= 100);
+                if (filteredScores.length > 0) {
+                  const avgScore = Math.round(filteredScores.reduce((a, b) => a + b, 0) / filteredScores.length);
+                  formattedHTML += createIvyReadinessCard(avgScore);
+                }
+              }
+            }
+          }
+
+          return formattedHTML;
+        }
+
+    function createCategoryCard(category, score, feedback) {
+      // Clean up any remaining markdown symbols
+      const cleanCategory = category.replace(/[\*#]/g, '').trim();
+      const cleanScore = score.replace(/[\*#]/g, '').trim();
+      const cleanFeedback = feedback.replace(/[\*#]/g, '').trim();
+      
+      const scoreNum = parseInt(cleanScore.match(/\d+/)?.[0] || '0');
+      const scoreClass = getScoreClass(scoreNum);
+      
+      return `
+        <div class="category-card">
+          <div class="category-header">
+            <div class="category-title">${cleanCategory}</div>
+            <div class="score-badge ${scoreClass}">${cleanScore}</div>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill ${scoreClass}" style="width: ${scoreNum}%"></div>
+          </div>
+          <div class="feedback-text">${cleanFeedback}</div>
+        </div>
+      `;
+    }
+
+    function createOverallScoreCard(score) {
+      const scoreClass = getScoreClass(score);
+      const rating = getScoreRating(score);
+      
+      return `
+        <div class="category-card" style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border: 2px solid #0ea5e9;">
+          <div class="category-header">
+            <div class="category-title">Overall Score</div>
+            <div class="score-badge ${scoreClass}" style="font-size: 16px; padding: 8px 16px;">${score}/100</div>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill ${scoreClass}" style="width: ${score}%"></div>
+          </div>
+          <div class="feedback-text" style="font-weight: 500; color: #0c4a6e;">
+            <strong>${rating}</strong> - Your essay shows ${getScoreDescription(score)} performance across all categories.
+          </div>
+        </div>
+      `;
+    }
+
+    function createIvyReadinessCard(score) {
+      let tier, tierClass, tierColor, tierDescription, tierIcon, readinessStatus;
+      
+      if (score >= 90) {
+        tier = 'Ivy Elite';
+        tierClass = 'ivy-elite';
+        tierColor = '#1a365d';
+        tierDescription = 'Exceptional quality - competitive for Harvard, Yale, Princeton';
+        tierIcon = '🏆';
+        readinessStatus = '✅ Ivy Ready';
+      } else if (score >= 85) {
+        tier = 'Ivy Strong';
+        tierClass = 'ivy-strong';
+        tierColor = '#2d5a27';
+        tierDescription = 'Strong candidate - competitive for top Ivy League schools';
+        tierIcon = '🎓';
+        readinessStatus = '✅ Ivy Ready';
+      } else if (score >= 80) {
+        tier = 'Ivy Potential';
+        tierClass = 'ivy-potential';
+        tierColor = '#d97706';
+        tierDescription = 'Good foundation - needs refinement for top Ivies';
+        tierIcon = '⚡';
+        readinessStatus = '⚠️ Needs Work';
+      } else if (score >= 70) {
+        tier = 'Below Ivy Standard';
+        tierClass = 'below-ivy';
+        tierColor = '#dc2626';
+        tierDescription = 'Significant improvements needed for Ivy League competitiveness';
+        tierIcon = '📈';
+        readinessStatus = '❌ Not Ivy Ready';
+      } else {
+        tier = 'Not Competitive';
+        tierClass = 'not-competitive';
+        tierColor = '#dc2626';
+        tierDescription = 'Major revision required - not competitive for top universities';
+        tierIcon = '🔄';
+        readinessStatus = '❌ Not Ivy Ready';
+      }
+      
+      return `
+        <div class="ivy-readiness-card ${tierClass}" style="background: linear-gradient(135deg, ${tierColor}15 0%, ${tierColor}08 100%); border: 2px solid ${tierColor}40; border-radius: 16px; padding: 24px; margin-top: 20px; text-align: center; position: relative; overflow: hidden;">
+          <div style="position: absolute; top: -20px; right: -20px; width: 80px; height: 80px; background: ${tierColor}20; border-radius: 50%; opacity: 0.3;"></div>
+          <div style="font-size: 48px; margin-bottom: 16px; position: relative; z-index: 1;">${tierIcon}</div>
+          <div style="font-family: 'Merriweather', serif; font-size: 24px; font-weight: 700; color: ${tierColor}; margin-bottom: 8px; position: relative; z-index: 1;">${tier}</div>
+          <div style="font-size: 16px; color: #4a5568; line-height: 1.5; max-width: 400px; margin: 0 auto 20px auto; position: relative; z-index: 1;">${tierDescription}</div>
+          <div style="padding: 16px; background: ${tierColor}20; border-radius: 12px; font-size: 18px; color: ${tierColor}; font-weight: 700; position: relative; z-index: 1; border: 2px solid ${tierColor}40;">
+            ${readinessStatus}
+          </div>
+        </div>
+      `;
+    }
+
+    function getScoreClass(score) {
+      if (score >= 80) return 'high';
+      if (score >= 60) return 'medium';
+      return 'low';
+    }
+
+    function getScoreRating(score) {
+      if (score >= 90) return 'Excellent';
+      if (score >= 80) return 'Very Good';
+      if (score >= 70) return 'Good';
+      if (score >= 60) return 'Fair';
+      return 'Needs Improvement';
+    }
+
+    function getScoreDescription(score) {
+      if (score >= 80) return 'strong';
+      if (score >= 60) return 'moderate';
+      return 'developing';
+    }
+
+
+    function renderMarkdown(content) {
+      if (typeof window.markdownit !== 'undefined') {
+        return window.markdownit().render(content);
+      }
+      
+      // Fallback basic markdown rendering
+      return content
+        .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+        .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+        .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/\n/g, '<br>');
+    }
+
+
+    function setButtonLoading(isAnalyzing) {
+      const analyzeBtn = document.getElementById('analyzeBtn');
+      const essayText = document.getElementById('essayText');
+      
+      if (isAnalyzing) {
+        analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+        analyzeBtn.disabled = true;
+        essayText.classList.add('analyzing');
+      } else {
+        analyzeBtn.innerHTML = '<i class="fas fa-graduation-cap"></i> Analyze My Essay';
+        analyzeBtn.disabled = false;
+        essayText.classList.remove('analyzing');
+      }
+    }
+
+    function showLoadingState() {
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('skeletonLoader').style.display = 'flex';
+      document.getElementById('loadingState').style.display = 'none';
+      document.getElementById('analysisResults').classList.remove('show');
+    }
+
+    function hideLoadingState() {
+      document.getElementById('loadingState').style.display = 'none';
+      document.getElementById('skeletonLoader').style.display = 'none';
+    }
+
+    function showResultsContainer() {
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('analysisResults').classList.add('show');
+    }
+
+    function showEmptyState() {
+      document.getElementById('emptyState').style.display = 'flex';
+      document.getElementById('loadingState').style.display = 'none';
+      document.getElementById('skeletonLoader').style.display = 'none';
+      document.getElementById('analysisResults').classList.remove('show');
+    }
+
+    function showNotification(message, type = 'info') {
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.textContent = message;
+      
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.remove();
+      }, 4000);
+    }
+
+    // Make functions globally available
+    window.analyzeEssay = analyzeEssay;
+    window.setButtonLoading = setButtonLoading;
+    window.showNotification = showNotification;
+    window.renderMarkdown = renderMarkdown;
+    window.displayStreamingAnalysis = displayStreamingAnalysis;
+    window.displayFinalAnalysis = displayFinalAnalysis;
+    window.showLoadingState = showLoadingState;
+    window.hideLoadingState = hideLoadingState;
+    window.showResultsContainer = showResultsContainer;
+    window.showEmptyState = showEmptyState;
+    window.formatAnalysisResults = formatAnalysisResults;
+    window.createCategoryCard = createCategoryCard;
+    window.createOverallScoreCard = createOverallScoreCard;
+    window.createIvyReadinessCard = createIvyReadinessCard;
+
+    // Initialize markdown renderer
+    document.addEventListener('DOMContentLoaded', function() {
+      if (typeof window.markdownit !== 'undefined') {
+        window.markdownit = window.markdownit;
+      }
+    });
+
+    // Set up button loading state
+    document.addEventListener('DOMContentLoaded', function() {
+      setButtonLoading(false);
+    });
+  </script>
+</body>
+</html>
