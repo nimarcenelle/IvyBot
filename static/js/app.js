@@ -8,15 +8,19 @@
   const loading = document.getElementById("loading");
   const loadingMsg = document.getElementById("loading-msg");
   const errorBox = document.getElementById("error-box");
+  const reportWrap = document.getElementById("report-wrap");
   const reportEl = document.getElementById("report");
+  const sampleBanner = document.getElementById("sample-banner");
 
   const LOADING_LINES = [
     "Reading your essay the way an admissions officer would…",
     "Benchmarking against admitted-student essays by tier…",
     "Scoring narrative, voice, and depth of reflection…",
-    "Drafting your improvement plan…",
+    "Writing your line edits and revision plan…",
   ];
   let loadingTimer = null;
+
+  /* ---------- Form interactions ---------- */
 
   essayText.addEventListener("input", () => {
     const words = essayText.value.trim().split(/\s+/).filter(Boolean).length;
@@ -30,7 +34,7 @@
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     hideError();
-    reportEl.hidden = true;
+    reportWrap.hidden = true;
 
     if (!essayText.value.trim() && !fileInput.files.length) {
       showError("Please paste your essay or upload a file.");
@@ -51,9 +55,7 @@
       if (!res.ok || data.error) {
         throw new Error(data.error || "Something went wrong. Please try again.");
       }
-      renderReport(data.report);
-      reportEl.hidden = false;
-      reportEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      showReport(data.report, { sample: false });
     } catch (err) {
       showError(err.message || "Something went wrong. Please try again.");
     } finally {
@@ -62,6 +64,21 @@
       stopLoadingLines();
     }
   });
+
+  /* ---------- Sample report ---------- */
+
+  function openSample(e) {
+    if (e) e.preventDefault();
+    if (!window.SAMPLE_REPORT) return;
+    hideError();
+    showReport(window.SAMPLE_REPORT, { sample: true });
+  }
+  ["nav-sample", "hero-sample", "how-sample"].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.addEventListener("click", openSample);
+  });
+
+  /* ---------- Helpers ---------- */
 
   function startLoadingLines() {
     let i = 0;
@@ -84,12 +101,27 @@
     errorBox.hidden = true;
   }
 
-  /* ---------- Report rendering ---------- */
+  // Models sometimes emit markdown emphasis despite instructions; render it
+  // as a leading <strong> label when shaped like "**Label**: text", otherwise
+  // strip the markers.
+  function richText(node, raw) {
+    const text = String(raw == null ? "" : raw);
+    const labeled = text.match(/^\*\*(.+?)\*\*:?\s*(.*)$/s);
+    if (labeled) {
+      const strong = document.createElement("strong");
+      strong.textContent = labeled[1] + ": ";
+      node.appendChild(strong);
+      node.appendChild(document.createTextNode(labeled[2].replace(/\*\*?/g, "")));
+    } else {
+      node.textContent = text.replace(/\*\*?/g, "");
+    }
+    return node;
+  }
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
-    if (text != null) node.textContent = text;
+    if (text != null) richText(node, text);
     return node;
   }
 
@@ -109,15 +141,32 @@
     return "badge low";
   }
 
-  function renderReport(r) {
+  function ordinal(n) {
+    n = Math.round(Number(n) || 0);
+    const s = ["th", "st", "nd", "rd"];
+    const v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  }
+
+  /* ---------- Report rendering ---------- */
+
+  function showReport(r, opts) {
+    renderReport(r, opts);
+    sampleBanner.hidden = !opts.sample;
+    reportWrap.hidden = false;
+    reportWrap.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderReport(r, opts) {
     reportEl.innerHTML = "";
 
-    // Masthead
+    // Masthead with animated score
     const masthead = el("div", "report-masthead");
     const dial = el("div", "score-dial");
     const score = Math.max(0, Math.min(100, Number(r.overall_score) || 0));
-    dial.style.setProperty("--pct", score);
-    dial.appendChild(el("div", "num", String(score)));
+    dial.style.setProperty("--pct", 0);
+    const num = el("div", "num", "0");
+    dial.appendChild(num);
     dial.appendChild(el("div", "of", "OF 100"));
     masthead.appendChild(dial);
 
@@ -126,6 +175,17 @@
     mastText.appendChild(el("p", "verdict", r.verdict_headline || ""));
     masthead.appendChild(mastText);
     reportEl.appendChild(masthead);
+
+    // Count-up animation for the dial
+    const start = performance.now();
+    (function tick(now) {
+      const t = Math.min(1, (now - start) / 900);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = Math.round(score * eased);
+      num.textContent = String(val);
+      dial.style.setProperty("--pct", val);
+      if (t < 1) requestAnimationFrame(tick);
+    })(start);
 
     // I. Summary
     if (r.summary) {
@@ -147,11 +207,16 @@
         dim.appendChild(head);
         const bar = el("div", "bar");
         const fill = el("div", "bar-fill");
-        fill.style.width = Math.max(0, Math.min(10, Number(d.score) || 0)) * 10 + "%";
+        fill.style.width = "0%";
         bar.appendChild(fill);
         dim.appendChild(bar);
         dim.appendChild(el("p", "dim-comment", d.comment || ""));
         sec.appendChild(dim);
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            fill.style.width = Math.max(0, Math.min(10, Number(d.score) || 0)) * 10 + "%";
+          })
+        );
       });
       reportEl.appendChild(sec);
     }
@@ -216,14 +281,14 @@
       const sec = section("VI.", "Line-Level Feedback");
       r.line_edits.forEach((le) => {
         const item = el("div", "line-edit");
-        item.appendChild(el("blockquote", null, "“" + (le.quote || "") + "”"));
+        item.appendChild(el("blockquote", null, "“" + String(le.quote || "").replace(/\*\*?/g, "") + "”"));
         const issue = el("p", "edit-issue");
         issue.appendChild(el("span", "edit-label", "Issue"));
-        issue.appendChild(document.createTextNode(le.issue || ""));
+        richText(issue.appendChild(document.createElement("span")), le.issue || "");
         item.appendChild(issue);
         const fix = el("p", "edit-fix");
         fix.appendChild(el("span", "edit-label", "Suggestion"));
-        fix.appendChild(document.createTextNode(le.suggestion || ""));
+        richText(fix.appendChild(document.createElement("span")), le.suggestion || "");
         item.appendChild(fix);
         sec.appendChild(item);
       });
@@ -252,25 +317,25 @@
       reportEl.appendChild(sec);
     }
 
-    // Actions
-    const actions = el("div", "report-actions");
-    const printBtn = el("button", "ghost-btn", "Print / Save as PDF");
-    printBtn.type = "button";
-    printBtn.addEventListener("click", () => window.print());
-    const againBtn = el("button", "ghost-btn", "Evaluate a Revision");
-    againBtn.type = "button";
-    againBtn.addEventListener("click", () => {
-      document.getElementById("workbench").scrollIntoView({ behavior: "smooth" });
-    });
-    actions.appendChild(printBtn);
-    actions.appendChild(againBtn);
-    reportEl.appendChild(actions);
-  }
-
-  function ordinal(n) {
-    n = Math.round(Number(n) || 0);
-    const s = ["th", "st", "nd", "rd"];
-    const v = n % 100;
-    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    // End-of-report CTA
+    const cta = el("div", "report-cta");
+    if (opts.sample) {
+      cta.appendChild(el("h2", null, "That's what you'll get. Now run yours."));
+      cta.appendChild(el("p", null, "Free, no account, about a minute. Your essay is never stored."));
+      const go = el("a", "btn btn-gold", "Evaluate my essay — free");
+      go.href = "#evaluate";
+      cta.appendChild(go);
+    } else {
+      cta.appendChild(el("h2", null, "Revise, then run it again."));
+      cta.appendChild(el("p", null, "The fastest way to improve: apply the plan above, then re-evaluate your next draft."));
+      const print = el("button", "btn btn-ghost-light", "Print / save as PDF");
+      print.type = "button";
+      print.addEventListener("click", () => window.print());
+      const again = el("a", "btn btn-gold", "Evaluate my revision");
+      again.href = "#evaluate";
+      cta.appendChild(print);
+      cta.appendChild(again);
+    }
+    reportEl.appendChild(cta);
   }
 })();

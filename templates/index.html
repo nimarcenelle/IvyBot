@@ -3,131 +3,250 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>IvyBot — College Essay Evaluation &amp; Chancing</title>
+  <title>IvyBot — Find Out Where Your College Essay Stands</title>
+  <meta name="description" content="Free college essay evaluation. Benchmark your Common App essay against admitted-student writing at every tier, get directional chancing, and a professional line-by-line improvement report in about a minute.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
 <header class="site-header">
   <div class="container header-inner">
-    <div class="wordmark">Ivy<span>Bot</span></div>
-    <div class="header-tag">Independent Admissions Essay Review</div>
+    <a class="wordmark" href="#top">Ivy<span>Bot</span></a>
+    <nav class="header-nav">
+      <a href="#how">How it works</a>
+      <a href="#" id="nav-sample">Sample report</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a href="#evaluate" class="btn btn-gold btn-sm">Evaluate my essay</a>
   </div>
 </header>
 
-<main>
+<main id="top">
+
+  <!-- ============ HERO ============ -->
   <section class="hero">
-    <div class="container">
-      <p class="eyebrow">Essay Evaluation &amp; Admissions Benchmarking</p>
-      <h1>Know where your essay stands — before an admissions officer does.</h1>
-      <p class="lede">
-        Submit your Common App or supplemental essay along with your academic profile.
-        IvyBot benchmarks your writing against the essays of admitted students at every
-        tier of selectivity, estimates your standing, and returns a professional
-        improvement report — the kind a private admissions consultant would write.
-      </p>
-    </div>
-  </section>
-
-  <section class="workbench container" id="workbench">
-    <form id="eval-form" novalidate>
-      <div class="panel">
-        <h2 class="panel-title"><span class="step">1</span> Your Essay</h2>
-
-        <label class="field-label" for="essay_prompt">Essay prompt</label>
-        <select id="essay_prompt" name="essay_prompt">
-          <option value="">Select the prompt you answered (or leave blank)</option>
-          <option>Common App #1 — Background, identity, interest, or talent so meaningful your application would be incomplete without it</option>
-          <option>Common App #2 — Lessons from an obstacle, challenge, setback, or failure</option>
-          <option>Common App #3 — A time you questioned or challenged a belief or idea</option>
-          <option>Common App #4 — Something someone did for you that made you happy or thankful, and how gratitude affected you</option>
-          <option>Common App #5 — An accomplishment, event, or realization that sparked personal growth</option>
-          <option>Common App #6 — A topic, idea, or concept so engaging you lose track of time</option>
-          <option>Common App #7 — Topic of your choice</option>
-          <option>Supplemental — "Why us?" / Why this school</option>
-          <option>Supplemental — Why this major / academic interest</option>
-          <option>Supplemental — Community / diversity / perspective</option>
-          <option>Other supplemental essay</option>
-        </select>
-
-        <label class="field-label" for="essay_text">Essay text</label>
-        <textarea id="essay_text" name="essay_text" rows="14"
-          placeholder="Paste your essay here…"></textarea>
-        <div class="essay-meta">
-          <span id="word-count">0 words</span>
-          <span class="or-divider">or</span>
-          <label class="file-button">
-            Upload .pdf / .docx / .txt
-            <input type="file" id="essay_file" name="essay_file" accept=".pdf,.docx,.txt" hidden>
-          </label>
-          <span id="file-name" class="file-name"></span>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2 class="panel-title"><span class="step">2</span> Academic Profile <span class="optional">All fields optional — more detail yields a sharper report</span></h2>
-
-        <div class="grid-2">
-          <div>
-            <label class="field-label" for="gpa">GPA</label>
-            <input type="text" id="gpa" name="gpa" placeholder="e.g. 3.9 unweighted / 4.4 weighted">
-          </div>
-          <div>
-            <label class="field-label" for="tests">SAT / ACT</label>
-            <input type="text" id="tests" name="tests" placeholder="e.g. 1520 SAT, or test-optional">
-          </div>
-          <div>
-            <label class="field-label" for="rigor">Course rigor</label>
-            <input type="text" id="rigor" name="rigor" placeholder="e.g. 9 APs, IB Diploma, dual enrollment">
-          </div>
-          <div>
-            <label class="field-label" for="major">Intended major</label>
-            <input type="text" id="major" name="major" placeholder="e.g. Economics, Bioengineering">
-          </div>
-        </div>
-
-        <label class="field-label" for="activities">Activities &amp; leadership</label>
-        <textarea id="activities" name="activities" rows="3"
-          placeholder="Top activities, roles, and time commitment — like your Common App activities list"></textarea>
-
-        <label class="field-label" for="awards">Awards &amp; honors</label>
-        <textarea id="awards" name="awards" rows="2"
-          placeholder="e.g. AIME qualifier, state debate finalist, National Merit"></textarea>
-
-        <label class="field-label" for="schools">Target schools</label>
-        <input type="text" id="schools" name="schools"
-          placeholder="e.g. Brown, Michigan, Northeastern, UVA">
-      </div>
-
-      <div class="submit-row">
-        <button type="submit" id="submit-btn" class="primary-btn">Evaluate My Essay</button>
-        <p class="disclaimer">
-          Estimates are directional, not predictive. Admissions decisions are holistic;
-          no tool can guarantee an outcome. Essays are sent to Google's Gemini API for analysis.
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Essay Evaluation &amp; Admissions Benchmarking</p>
+        <h1>Find out where your essay stands — <em>before</em> an admissions officer does.</h1>
+        <p class="lede">
+          Paste your Common App or supplemental essay and get a professional evaluation
+          in about a minute: benchmarked against admitted-student writing at every tier
+          of selectivity, with line-by-line edits and a prioritized revision plan.
         </p>
+        <div class="hero-ctas">
+          <a href="#evaluate" class="btn btn-gold">Evaluate my essay — free</a>
+          <button type="button" class="btn btn-ghost-light" id="hero-sample">See a sample report</button>
+        </div>
+        <ul class="trust-row">
+          <li>Free</li>
+          <li>No account</li>
+          <li>Essay never stored</li>
+          <li>~60 seconds</li>
+        </ul>
       </div>
-    </form>
 
-    <div id="loading" class="loading" hidden>
-      <div class="spinner"></div>
-      <p id="loading-msg">Reading your essay the way an admissions officer would…</p>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="mock-report">
+          <div class="mock-head">
+            <span class="mock-kicker">Evaluation Report</span>
+            <span class="mock-score">90<small>/100</small></span>
+          </div>
+          <p class="mock-verdict">“An exceptionally strong essay, ready for the most selective institutions.”</p>
+          <div class="mock-bar-row"><span>Depth of Reflection</span><div class="mock-bar"><i style="width:100%"></i></div></div>
+          <div class="mock-bar-row"><span>Voice &amp; Authenticity</span><div class="mock-bar"><i style="width:90%"></i></div></div>
+          <div class="mock-bar-row"><span>Originality</span><div class="mock-bar"><i style="width:90%"></i></div></div>
+          <div class="mock-tier">
+            <span>Ivy League / Top 10</span>
+            <span class="badge good">Above typical admit</span>
+          </div>
+          <div class="mock-tier">
+            <span>Top 25</span>
+            <span class="badge good">Above typical admit</span>
+          </div>
+        </div>
+      </div>
     </div>
-
-    <div id="error-box" class="error-box" hidden></div>
   </section>
 
-  <section id="report" class="report container" hidden></section>
+  <!-- ============ STAT STRIP ============ -->
+  <section class="stat-strip">
+    <div class="container stat-grid">
+      <div class="stat"><strong>6</strong><span>scoring dimensions, graded like a reader would</span></div>
+      <div class="stat"><strong>4</strong><span>selectivity tiers benchmarked, Ivy to flagship</span></div>
+      <div class="stat"><strong>Line-level</strong><span>edits quoting your actual sentences</span></div>
+      <div class="stat"><strong>~60s</strong><span>from paste to full written report</span></div>
+    </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section class="how container" id="how">
+    <p class="kicker">How it works</p>
+    <h2 class="section-title">Three steps to an honest read on your essay.</h2>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="how-num">1</div>
+        <h3>Submit your essay</h3>
+        <p>Paste it or upload a .pdf, .docx, or .txt. Add your academics if you want chancing — the essay alone is enough to start.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">2</div>
+        <h3>We read it like an admissions officer</h3>
+        <p>Your essay is scored on the six dimensions readers actually weigh, then benchmarked against the writing of admitted students at four tiers of selectivity.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">3</div>
+        <h3>Get your report</h3>
+        <p>A candid verdict, directional chancing, strengths and weaknesses, quote-level line edits, and a prioritized plan for your next draft.</p>
+      </div>
+    </div>
+    <div class="how-cta">
+      <button type="button" class="btn btn-outline" id="how-sample">Preview a real report first</button>
+    </div>
+  </section>
+
+  <!-- ============ EVALUATOR ============ -->
+  <section class="workbench" id="evaluate">
+    <div class="container">
+      <p class="kicker">Start your evaluation</p>
+      <h2 class="section-title">Submit your essay.</h2>
+
+      <form id="eval-form" novalidate>
+        <div class="panel">
+          <label class="field-label" for="essay_prompt">Which prompt are you answering?</label>
+          <select id="essay_prompt" name="essay_prompt">
+            <option value="">Select a prompt (or leave blank)</option>
+            <option>Common App #1 — Background, identity, interest, or talent so meaningful your application would be incomplete without it</option>
+            <option>Common App #2 — Lessons from an obstacle, challenge, setback, or failure</option>
+            <option>Common App #3 — A time you questioned or challenged a belief or idea</option>
+            <option>Common App #4 — Something someone did for you that made you happy or thankful, and how gratitude affected you</option>
+            <option>Common App #5 — An accomplishment, event, or realization that sparked personal growth</option>
+            <option>Common App #6 — A topic, idea, or concept so engaging you lose track of time</option>
+            <option>Common App #7 — Topic of your choice</option>
+            <option>Supplemental — "Why us?" / Why this school</option>
+            <option>Supplemental — Why this major / academic interest</option>
+            <option>Supplemental — Community / diversity / perspective</option>
+            <option>Other supplemental essay</option>
+          </select>
+
+          <label class="field-label" for="essay_text">Your essay</label>
+          <textarea id="essay_text" name="essay_text" rows="13"
+            placeholder="Paste your essay here…"></textarea>
+          <div class="essay-meta">
+            <span id="word-count">0 words</span>
+            <span class="or-divider">or</span>
+            <label class="file-button">
+              Upload .pdf / .docx / .txt
+              <input type="file" id="essay_file" name="essay_file" accept=".pdf,.docx,.txt" hidden>
+            </label>
+            <span id="file-name" class="file-name"></span>
+          </div>
+
+          <details class="profile-details" id="profile-details">
+            <summary>
+              <span class="summary-title">Add your academics <span class="rec-chip">Recommended</span></span>
+              <span class="summary-sub">GPA, scores, activities — unlocks sharper, personalized chancing. All optional.</span>
+            </summary>
+            <div class="profile-fields">
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="gpa">GPA</label>
+                  <input type="text" id="gpa" name="gpa" placeholder="e.g. 3.9 unweighted / 4.4 weighted">
+                </div>
+                <div>
+                  <label class="field-label" for="tests">SAT / ACT</label>
+                  <input type="text" id="tests" name="tests" placeholder="e.g. 1520 SAT, or test-optional">
+                </div>
+                <div>
+                  <label class="field-label" for="rigor">Course rigor</label>
+                  <input type="text" id="rigor" name="rigor" placeholder="e.g. 9 APs, IB Diploma">
+                </div>
+                <div>
+                  <label class="field-label" for="major">Intended major</label>
+                  <input type="text" id="major" name="major" placeholder="e.g. Economics, Bioengineering">
+                </div>
+              </div>
+              <label class="field-label" for="activities">Activities &amp; leadership</label>
+              <textarea id="activities" name="activities" rows="2"
+                placeholder="Top activities and roles — like your Common App activities list"></textarea>
+              <label class="field-label" for="awards">Awards &amp; honors</label>
+              <input type="text" id="awards" name="awards" placeholder="e.g. AIME qualifier, state debate finalist">
+              <label class="field-label" for="schools">Target schools</label>
+              <input type="text" id="schools" name="schools" placeholder="e.g. Brown, Michigan, Northeastern, UVA">
+            </div>
+          </details>
+
+          <div class="submit-row">
+            <button type="submit" id="submit-btn" class="btn btn-gold btn-lg">Get my evaluation report — free</button>
+            <p class="reassure">No account required. Your essay is analyzed and discarded — never stored, never shared.</p>
+          </div>
+        </div>
+      </form>
+
+      <div id="loading" class="loading" hidden>
+        <div class="loading-track"><div class="loading-fill"></div></div>
+        <p id="loading-msg">Reading your essay the way an admissions officer would…</p>
+      </div>
+
+      <div id="error-box" class="error-box" hidden></div>
+    </div>
+  </section>
+
+  <!-- ============ REPORT ============ -->
+  <section id="report-wrap" class="report-wrap" hidden>
+    <div class="container">
+      <div id="sample-banner" class="sample-banner" hidden>
+        <strong>Sample report.</strong> Generated by IvyBot for a real 650-word Common App #5 essay
+        (3.8 GPA, 1490 SAT, 8 APs). <a href="#evaluate">Run yours free →</a>
+      </div>
+      <div id="report" class="report"></div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="faq container" id="faq">
+    <p class="kicker">Questions</p>
+    <h2 class="section-title">Before you ask.</h2>
+
+    <details class="faq-item">
+      <summary>Is it actually free?</summary>
+      <p>Yes. Paste your essay, get the full report. No account, no card, no email capture.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Is my essay stored or used to train AI?</summary>
+      <p>No. Your essay is sent to the evaluation model, the report comes back, and nothing is saved on our servers. We have no database. Analysis is performed via Google's Gemini API under its API data-use terms, which do not use API content to train models.</p>
+    </details>
+    <details class="faq-item">
+      <summary>How accurate is the chancing?</summary>
+      <p>It's directional, and we label it that way. Admissions is holistic — no tool, counselor, or consultant can promise an outcome. What IvyBot does well is calibrate: it benchmarks your writing against the patterns of admitted-student essays at each tier and combines that with the academic profile you provide. Treat it as a well-informed second opinion, not a verdict.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Will using this get me flagged by colleges?</summary>
+      <p>IvyBot doesn't write a word of your essay. It evaluates what you wrote and tells you how to improve it — the same role a teacher, counselor, or paid essay consultant plays. The revising is yours to do, in your own voice.</p>
+    </details>
+    <details class="faq-item">
+      <summary>What can I submit?</summary>
+      <p>Your Common App personal statement or any supplemental essay — one at a time, up to about 5,000 words. Paste the text or upload a .pdf, .docx, or .txt file.</p>
+    </details>
+
+    <div class="faq-cta">
+      <a href="#evaluate" class="btn btn-gold">Evaluate my essay — free</a>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer">
   <div class="container">
+    <p class="foot-brand">Ivy<span>Bot</span></p>
+    <p>Estimates are directional, not predictive. Admissions decisions are holistic; no tool can guarantee an outcome.</p>
     <p>IvyBot is an independent editorial tool and is not affiliated with the Common Application or any university.</p>
   </div>
 </footer>
 
+<script src="{{ url_for('static', filename='js/sample-report.js') }}"></script>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

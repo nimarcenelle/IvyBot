@@ -42,6 +42,9 @@ Ground rules:
 - Quote the applicant's actual sentences when giving line-level feedback.
 - Write in a professional, warm-but-direct register — a paid consultant's
   written report, not a chatbot reply.
+- Output plain text inside all JSON strings: no markdown, no ** or * emphasis
+  markers, no bullet syntax. The report is rendered by a UI, not a markdown
+  viewer.
 """
 
 # The exact JSON shape the model must return. Kept as a prompt contract
