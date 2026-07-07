@@ -1,4 +1,4 @@
-"""IvyBot — college essay evaluation and chancing.
+"""FirstRead — college essay evaluation and chancing.
 
 Flask layer: serves the single-page app, the evaluation endpoint, and the
 Stripe paywall flow. Locked report sections are withheld server-side until
@@ -170,7 +170,7 @@ def api_checkout():
                 "currency": "usd",
                 "unit_amount": PRICE_CENTS,
                 "product_data": {
-                    "name": "IvyBot Full Evaluation Report",
+                    "name": "FirstRead Full Evaluation Report",
                     "description": f"Complete report plus unlimited re-evaluations for {storage.UNLOCK_DAYS} days.",
                 },
             },

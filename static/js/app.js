@@ -1,5 +1,5 @@
 (function () {
-  const CONFIG = window.IVYBOT || { paywall: false, price: "$15", unlockDays: 60 };
+  const CONFIG = window.FIRSTREAD || { paywall: false, price: "$15", unlockDays: 60 };
 
   const form = document.getElementById("eval-form");
   const essayText = document.getElementById("essay_text");
@@ -27,14 +27,14 @@
   function saveToken(token, expiresAt) {
     if (!token) return;
     try {
-      localStorage.setItem("ivybot_token", token);
-      localStorage.setItem("ivybot_token_exp", String(expiresAt || 0));
+      localStorage.setItem("firstread_token", token);
+      localStorage.setItem("firstread_token_exp", String(expiresAt || 0));
     } catch (e) { /* private mode */ }
   }
   function activeToken() {
     try {
-      const token = localStorage.getItem("ivybot_token");
-      const exp = Number(localStorage.getItem("ivybot_token_exp") || 0);
+      const token = localStorage.getItem("firstread_token");
+      const exp = Number(localStorage.getItem("firstread_token_exp") || 0);
       if (token && exp * 1000 > Date.now()) return token;
     } catch (e) { /* private mode */ }
     return null;
@@ -436,7 +436,7 @@
       cta.appendChild(again);
       const upsell = el("p", "upsell", "Want a professional editor to work this plan with you? ");
       const mail = document.createElement("a");
-      mail.href = "mailto:marcenelle25@gmail.com?subject=IvyBot%20essay%20editing";
+      mail.href = "mailto:marcenelle25@gmail.com?subject=FirstRead%20essay%20editing";
       mail.textContent = "Get in touch →";
       upsell.appendChild(mail);
       cta.appendChild(upsell);

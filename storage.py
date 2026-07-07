@@ -7,7 +7,7 @@ Everything expires after the unlock window ends.
 Backend selection (automatic):
   - Firestore: FIREBASE_SERVICE_ACCOUNT (path to a service-account key file,
     or the raw JSON itself) or GOOGLE_APPLICATION_CREDENTIALS is set.
-  - SQLite: neither is set — zero-config local fallback (ivybot.db).
+  - SQLite: neither is set — zero-config local fallback (firstread.db).
 
 The two backends implement the same four functions; app.py doesn't know
 which one it's talking to.
@@ -124,7 +124,7 @@ def _fs_cleanup():
 # SQLite backend (zero-config local fallback)
 # --------------------------------------------------------------------------
 
-DB_PATH = os.environ.get("IVYBOT_DB", os.path.join(os.path.dirname(__file__), "ivybot.db"))
+DB_PATH = os.environ.get("FIRSTREAD_DB", os.path.join(os.path.dirname(__file__), "firstread.db"))
 
 
 def _conn():

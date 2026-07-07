@@ -754,6 +754,13 @@ button:disabled { opacity: 0.55; cursor: default; }
   margin-bottom: 10px;
 }
 .foot-brand span { color: var(--gold-400); }
+.foot-story {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14.5px;
+  color: #c5d2c7;
+  margin-bottom: 14px;
+}
 .site-footer p { margin-bottom: 4px; }
 
 /* ================= Print ================= */

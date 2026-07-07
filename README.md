@@ -1,7 +1,7 @@
-# IvyBot
+# FirstRead
 
 A college application essay evaluator. Students paste or upload their Common App /
-supplemental essay plus their academic profile, and IvyBot benchmarks the essay
+supplemental essay plus their academic profile, and FirstRead benchmarks the essay
 against admitted-student writing at four tiers of selectivity (Ivy/T10, T25, T50,
 flagship), gives directional chancing, and returns a professional improvement
 report — scorecard, strengths/weaknesses, line-level edits, and a prioritized
@@ -53,7 +53,7 @@ Reports (never essay text) are held only for the 60-day unlock window:
   `evaluations` and `tokens`. Optionally add Firestore TTL policies on
   `evaluations.created_at` and `tokens.expires_at`; the app also sweeps
   expired docs best-effort.
-- **SQLite (local fallback):** with no Firebase config, a local `ivybot.db`
+- **SQLite (local fallback):** with no Firebase config, a local `firstread.db`
   (gitignored) is used automatically — no setup needed for dev.
 
 ## Notes
