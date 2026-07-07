@@ -1,4 +1,6 @@
 (function () {
+  const CONFIG = window.IVYBOT || { paywall: false, price: "$15", unlockDays: 60 };
+
   const form = document.getElementById("eval-form");
   const essayText = document.getElementById("essay_text");
   const fileInput = document.getElementById("essay_file");
@@ -19,6 +21,24 @@
     "Writing your line edits and revision plan…",
   ];
   let loadingTimer = null;
+
+  /* ---------- Unlock token persistence ---------- */
+
+  function saveToken(token, expiresAt) {
+    if (!token) return;
+    try {
+      localStorage.setItem("ivybot_token", token);
+      localStorage.setItem("ivybot_token_exp", String(expiresAt || 0));
+    } catch (e) { /* private mode */ }
+  }
+  function activeToken() {
+    try {
+      const token = localStorage.getItem("ivybot_token");
+      const exp = Number(localStorage.getItem("ivybot_token_exp") || 0);
+      if (token && exp * 1000 > Date.now()) return token;
+    } catch (e) { /* private mode */ }
+    return null;
+  }
 
   /* ---------- Form interactions ---------- */
 
@@ -47,15 +67,27 @@
     loading.scrollIntoView({ behavior: "smooth", block: "center" });
 
     try {
-      const res = await fetch("/api/evaluate", {
-        method: "POST",
-        body: new FormData(form),
-      });
+      const fd = new FormData(form);
+      const token = activeToken();
+      if (token) fd.append("unlock_token", token);
+
+      const res = await fetch("/api/evaluate", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok || data.error) {
         throw new Error(data.error || "Something went wrong. Please try again.");
       }
-      showReport(data.report, { sample: false });
+      if (data.paid) {
+        if (data.token) saveToken(data.token, data.expires_at);
+        showReport(data.report, { sample: false, paid: true, expiresAt: data.expires_at });
+      } else {
+        showReport(data.report, {
+          sample: false,
+          paid: false,
+          evalId: data.id,
+          price: data.price || CONFIG.price,
+          teaser: data.teaser || {},
+        });
+      }
     } catch (err) {
       showError(err.message || "Something went wrong. Please try again.");
     } finally {
@@ -65,13 +97,62 @@
     }
   });
 
+  /* ---------- Checkout ---------- */
+
+  async function startCheckout(evalId, button) {
+    button.disabled = true;
+    button.textContent = "Opening secure checkout…";
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ evaluation_id: evalId }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.error || "Checkout failed. Please try again.");
+      window.location.href = data.url;
+    } catch (err) {
+      button.disabled = false;
+      button.textContent = "Unlock full report — " + (CONFIG.price || "$15");
+      showError(err.message);
+    }
+  }
+
+  /* ---------- Post-checkout / URL state ---------- */
+
+  (async function handleUrlState() {
+    const params = new URLSearchParams(location.search);
+    const eid = params.get("report");
+    const token = params.get("token");
+    if (params.get("payment_failed")) {
+      showError("Payment didn't complete. You haven't been charged — you can try again from your report.");
+    }
+    if (eid && token) {
+      try {
+        const res = await fetch("/api/report/" + encodeURIComponent(eid) + "?token=" + encodeURIComponent(token));
+        const data = await res.json();
+        if (res.ok && data.report) {
+          saveToken(data.token, data.expires_at);
+          showReport(data.report, { sample: false, paid: true, expiresAt: data.expires_at });
+        } else {
+          showError(data.error || "Couldn't load that report.");
+        }
+      } catch (e) {
+        showError("Couldn't load that report. Please try again.");
+      }
+    }
+    if ([...params.keys()].length) {
+      history.replaceState({}, "", location.pathname);
+    }
+  })();
+
   /* ---------- Sample report ---------- */
 
   function openSample(e) {
     if (e) e.preventDefault();
     if (!window.SAMPLE_REPORT) return;
     hideError();
-    showReport(window.SAMPLE_REPORT, { sample: true });
+    showReport(window.SAMPLE_REPORT, { sample: true, paid: true });
   }
   ["nav-sample", "hero-sample", "how-sample"].forEach((id) => {
     const btn = document.getElementById(id);
@@ -148,6 +229,13 @@
     return n + (s[(v - 20) % 10] || s[v] || s[0]);
   }
 
+  function fmtDate(unixSeconds) {
+    if (!unixSeconds) return "";
+    return new Date(unixSeconds * 1000).toLocaleDateString(undefined, {
+      month: "long", day: "numeric", year: "numeric",
+    });
+  }
+
   /* ---------- Report rendering ---------- */
 
   function showReport(r, opts) {
@@ -173,10 +261,12 @@
     const mastText = el("div");
     mastText.appendChild(el("p", "report-kicker", "Evaluation Report"));
     mastText.appendChild(el("p", "verdict", r.verdict_headline || ""));
+    if (opts.paid && !opts.sample && opts.expiresAt && CONFIG.paywall) {
+      mastText.appendChild(el("p", "unlock-chip", "✓ Unlocked — free re-evaluations until " + fmtDate(opts.expiresAt)));
+    }
     masthead.appendChild(mastText);
     reportEl.appendChild(masthead);
 
-    // Count-up animation for the dial
     const start = performance.now();
     (function tick(now) {
       const t = Math.min(1, (now - start) / 900);
@@ -219,6 +309,12 @@
         );
       });
       reportEl.appendChild(sec);
+    }
+
+    // Paywall gate: unpaid reports stop here.
+    if (!opts.paid) {
+      reportEl.appendChild(buildPaywall(opts));
+      return;
     }
 
     // III. Tier benchmarks
@@ -321,13 +417,16 @@
     const cta = el("div", "report-cta");
     if (opts.sample) {
       cta.appendChild(el("h2", null, "That's what you'll get. Now run yours."));
-      cta.appendChild(el("p", null, "Free, no account, about a minute. Your essay is never stored."));
+      cta.appendChild(el("p", null, "Your score and scorecard are free, no account needed. About a minute."));
       const go = el("a", "btn btn-gold", "Evaluate my essay — free");
       go.href = "#evaluate";
       cta.appendChild(go);
     } else {
       cta.appendChild(el("h2", null, "Revise, then run it again."));
-      cta.appendChild(el("p", null, "The fastest way to improve: apply the plan above, then re-evaluate your next draft."));
+      const sub = CONFIG.paywall && opts.expiresAt
+        ? "Re-evaluations of your drafts are free until " + fmtDate(opts.expiresAt) + " — apply the plan above and come back."
+        : "The fastest way to improve: apply the plan above, then re-evaluate your next draft.";
+      cta.appendChild(el("p", null, sub));
       const print = el("button", "btn btn-ghost-light", "Print / save as PDF");
       print.type = "button";
       print.addEventListener("click", () => window.print());
@@ -335,7 +434,55 @@
       again.href = "#evaluate";
       cta.appendChild(print);
       cta.appendChild(again);
+      const upsell = el("p", "upsell", "Want a professional editor to work this plan with you? ");
+      const mail = document.createElement("a");
+      mail.href = "mailto:marcenelle25@gmail.com?subject=IvyBot%20essay%20editing";
+      mail.textContent = "Get in touch →";
+      upsell.appendChild(mail);
+      cta.appendChild(upsell);
     }
     reportEl.appendChild(cta);
+  }
+
+  /* ---------- Paywall card ---------- */
+
+  function buildPaywall(opts) {
+    const teaser = opts.teaser || {};
+    const card = el("div", "paywall");
+
+    const blur = el("div", "paywall-blur");
+    blur.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 3; i++) {
+      const row = el("div", "pw-row");
+      row.appendChild(el("span", "pw-chip"));
+      row.appendChild(el("span", "pw-line"));
+      blur.appendChild(row);
+    }
+    card.appendChild(blur);
+
+    const body = el("div", "paywall-body");
+    body.appendChild(el("p", "report-kicker", "The rest of your report is ready"));
+    body.appendChild(el("h2", null, "Unlock the part that tells you what to do about it."));
+
+    const list = el("ul", "paywall-list");
+    [
+      "How you compare to admitted students at all four tiers",
+      "Directional chancing for your academic profile",
+      "Strengths and weaknesses, called out specifically",
+      (teaser.line_edits ? teaser.line_edits + " line-level edits" : "Line-level edits") + " quoting your actual sentences",
+      (teaser.action_plan ? "A " + teaser.action_plan + "-step" : "A prioritized") + " revision plan for your next draft",
+    ].forEach((item) => list.appendChild(el("li", null, item)));
+    body.appendChild(list);
+
+    const btn = el("button", "btn btn-gold btn-lg", "Unlock full report — " + (opts.price || CONFIG.price));
+    btn.type = "button";
+    btn.addEventListener("click", () => startCheckout(opts.evalId, btn));
+    body.appendChild(btn);
+
+    body.appendChild(el("p", "paywall-sub",
+      "One-time payment · Unlimited re-evaluations of your revisions for " + CONFIG.unlockDays +
+      " days · Secure checkout via Stripe"));
+    card.appendChild(body);
+    return card;
   }
 })();

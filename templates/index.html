@@ -42,9 +42,9 @@
           <button type="button" class="btn btn-ghost-light" id="hero-sample">See a sample report</button>
         </div>
         <ul class="trust-row">
-          <li>Free</li>
+          <li>Free score &amp; scorecard</li>
           <li>No account</li>
-          <li>Essay never stored</li>
+          <li>Never used to train AI</li>
           <li>~60 seconds</li>
         </ul>
       </div>
@@ -180,8 +180,12 @@
           </details>
 
           <div class="submit-row">
-            <button type="submit" id="submit-btn" class="btn btn-gold btn-lg">Get my evaluation report — free</button>
-            <p class="reassure">No account required. Your essay is analyzed and discarded — never stored, never shared.</p>
+            <button type="submit" id="submit-btn" class="btn btn-gold btn-lg">Get my evaluation — free</button>
+            {% if paywall %}
+            <p class="reassure">No account required. Your score, verdict, and full scorecard are free — the complete report is a one-time {{ price }} unlock, only if you want it.</p>
+            {% else %}
+            <p class="reassure">No account required. Your essay is analyzed, never shared, and never used to train AI.</p>
+            {% endif %}
           </div>
         </div>
       </form>
@@ -211,13 +215,20 @@
     <p class="kicker">Questions</p>
     <h2 class="section-title">Before you ask.</h2>
 
+    {% if paywall %}
+    <details class="faq-item">
+      <summary>What does it cost?</summary>
+      <p>The evaluation is free: you'll see your overall score, the verdict, an executive summary, and the full six-dimension scorecard without paying or signing up. The complete report — tier benchmarking against admitted students, chancing, line-level edits, and your revision plan — is a one-time {{ price }} unlock per essay, which includes unlimited re-evaluations of your revisions for {{ unlock_days }} days. For comparison, a human essay consultant typically charges $100–300 for a single review.</p>
+    </details>
+    {% else %}
     <details class="faq-item">
       <summary>Is it actually free?</summary>
       <p>Yes. Paste your essay, get the full report. No account, no card, no email capture.</p>
     </details>
+    {% endif %}
     <details class="faq-item">
       <summary>Is my essay stored or used to train AI?</summary>
-      <p>No. Your essay is sent to the evaluation model, the report comes back, and nothing is saved on our servers. We have no database. Analysis is performed via Google's Gemini API under its API data-use terms, which do not use API content to train models.</p>
+      <p>Your essay text is never saved. The generated report is held briefly on our server so you can unlock it and re-run revisions, and it is automatically deleted after {{ unlock_days }} days. Nothing is shared, and analysis runs through Google's Gemini API under its API data-use terms, which do not use API content to train models.</p>
     </details>
     <details class="faq-item">
       <summary>How accurate is the chancing?</summary>
@@ -246,6 +257,13 @@
   </div>
 </footer>
 
+<script>
+  window.IVYBOT = {
+    paywall: {{ 'true' if paywall else 'false' }},
+    price: "{{ price }}",
+    unlockDays: {{ unlock_days }}
+  };
+</script>
 <script src="{{ url_for('static', filename='js/sample-report.js') }}"></script>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>

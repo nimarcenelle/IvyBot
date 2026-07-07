@@ -30,6 +30,23 @@ python app.py
 gunicorn -w 2 -b 0.0.0.0:8000 app:app
 ```
 
+## Paywall
+
+Freemium: the score, verdict, summary, and scorecard are always free; the rest
+of the report (benchmarks, chancing, line edits, revision plan) is a one-time
+unlock per essay that includes 60 days of free re-evaluations. Locked sections
+are withheld server-side — they never reach an unpaid browser.
+
+- **Off (default):** no config → everything free.
+- **On:** set `STRIPE_SECRET_KEY` in `.env` (test keys work; price via
+  `PRICE_CENTS`, default $15). Payment is verified server-side against the
+  Stripe Checkout session — no webhooks needed.
+- **Local testing:** set `PAYMENT_MODE=mock` (and no Stripe key) to fake the
+  checkout redirect.
+
+Reports are stored in a local SQLite db (`ivybot.db`, gitignored) and
+auto-delete after the 60-day unlock window. Essay text is never persisted.
+
 ## Notes
 
 - Never commit `.env` — it's already in `.gitignore`.
