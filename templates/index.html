@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>IvyBot — Find Out Where Your College Essay Stands</title>
-  <meta name="description" content="Free college essay evaluation. Benchmark your Common App essay against admitted-student writing at every tier, get directional chancing, and a professional line-by-line improvement report in about a minute.">
+  <meta name="description" content="Free college essay evaluation. Compare your Common App essay to the essays of admitted students at every tier, get directional chancing, and a professional line-by-line improvement report in about a minute.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -34,8 +34,9 @@
         <h1>Find out where your essay stands — <em>before</em> an admissions officer does.</h1>
         <p class="lede">
           Paste your Common App or supplemental essay and get a professional evaluation
-          in about a minute: benchmarked against admitted-student writing at every tier
-          of selectivity, with line-by-line edits and a prioritized revision plan.
+          in about a minute: your writing measured against the essays of students who
+          got in — at every tier from the Ivy League to your state flagship — with
+          line-by-line edits and a prioritized revision plan.
         </p>
         <div class="hero-ctas">
           <a href="#evaluate" class="btn btn-gold">Evaluate my essay — free</a>
@@ -44,7 +45,7 @@
         <ul class="trust-row">
           <li>Free score &amp; scorecard</li>
           <li>No account</li>
-          <li>Never used to train AI</li>
+          <li>Confidential — never shared</li>
           <li>~60 seconds</li>
         </ul>
       </div>
@@ -94,8 +95,8 @@
       </div>
       <div class="how-card">
         <div class="how-num">2</div>
-        <h3>We read it like an admissions officer</h3>
-        <p>Your essay is scored on the six dimensions readers actually weigh, then benchmarked against the writing of admitted students at four tiers of selectivity.</p>
+        <h3>We compare it to essays that got in</h3>
+        <p>Your essay is scored on the six dimensions application readers actually weigh, then measured against the essays of students admitted to Ivy League, Top 25, Top 50, and flagship schools.</p>
       </div>
       <div class="how-card">
         <div class="how-num">3</div>
@@ -184,7 +185,7 @@
             {% if paywall %}
             <p class="reassure">No account required. Your score, verdict, and full scorecard are free — the complete report is a one-time {{ price }} unlock, only if you want it.</p>
             {% else %}
-            <p class="reassure">No account required. Your essay is analyzed, never shared, and never used to train AI.</p>
+            <p class="reassure">No account required. Your essay is analyzed, never shared, and kept completely confidential.</p>
             {% endif %}
           </div>
         </div>
@@ -227,8 +228,12 @@
     </details>
     {% endif %}
     <details class="faq-item">
-      <summary>Is my essay stored or used to train AI?</summary>
-      <p>Your essay text is never saved. The generated report is held briefly on our server so you can unlock it and re-run revisions, and it is automatically deleted after {{ unlock_days }} days. Nothing is shared, and analysis runs through Google's Gemini API under its API data-use terms, which do not use API content to train models.</p>
+      <summary>What is my essay actually compared against?</summary>
+      <p>IvyBot's evaluation engine is calibrated on the patterns of essays written by students admitted across every tier of selectivity — the hallmarks experienced application readers reward: narrative control, authentic voice, depth of reflection, originality, craft, and prompt fit. Your essay is scored against those standards and placed tier by tier, the way a reader who has seen thousands of admitted essays would place it.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Is my essay kept private?</summary>
+      <p>Yes. Your essay text is never saved. The generated report is held briefly on our server so you can unlock it and re-run revisions, and it is automatically deleted after {{ unlock_days }} days. Your writing is never shared and never used to train anything.</p>
     </details>
     <details class="faq-item">
       <summary>How accurate is the chancing?</summary>

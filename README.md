@@ -44,8 +44,17 @@ are withheld server-side — they never reach an unpaid browser.
 - **Local testing:** set `PAYMENT_MODE=mock` (and no Stripe key) to fake the
   checkout redirect.
 
-Reports are stored in a local SQLite db (`ivybot.db`, gitignored) and
-auto-delete after the 60-day unlock window. Essay text is never persisted.
+## Storage
+
+Reports (never essay text) are held only for the 60-day unlock window:
+
+- **Firebase / Cloud Firestore (production):** set `FIREBASE_SERVICE_ACCOUNT`
+  in `.env` to a service-account key path or its raw JSON. Collections used:
+  `evaluations` and `tokens`. Optionally add Firestore TTL policies on
+  `evaluations.created_at` and `tokens.expires_at`; the app also sweeps
+  expired docs best-effort.
+- **SQLite (local fallback):** with no Firebase config, a local `ivybot.db`
+  (gitignored) is used automatically — no setup needed for dev.
 
 ## Notes
 
